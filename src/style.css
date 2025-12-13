@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --shadow-custom-multi: 0 6px 6px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(0, 0, 0, 0.1), 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Glass reflection with elliptical gradient */
+.glass-reflection {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease-out;
+  transform-style: preserve-3d;
+}
+
+.glass-reflection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--reflection-gradient);
+  pointer-events: none;
+  z-index: 10;
+}

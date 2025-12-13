@@ -6,20 +6,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>css-glass</title>
   </head>
-  <body
-    class="w-full h-full bg-[url(./bg-forest.png)] bg-cover bg-center bg-no-repeat"
-  >
+  <body class="w-full h-full">
+    <!-- Background layer -->
     <div
-      class="w-full h-full flex items-center justify-center perspective-midrange"
+      class="fixed inset-0 bg-[url(./bg-forest.png)] bg-cover bg-center bg-no-repeat"
+    ></div>
+
+    <!-- Content layer -->
+    <div
+      class="w-full h-full flex items-center justify-center perspective-midrange relative"
     >
       <div
         id="glassCard"
-        class="glass-reflection relative w-72 h-72 rounded-4xl overflow-hidden bg-transparent shadow-custom-multi transform transform-gpu"
+        class="glass-reflection relative w-96 h-96 rounded-4xl bg-transparent shadow-custom-multi"
       >
         <!-- Glass Effect -->
         <div
-          class="absolute inset-0 w-full h-full rounded-[inherit] overflow-hidden backdrop-blur-[2px] filter-[url(#glass-distortion)]"
+          class="absolute inset-0 rounded-[inherit] overflow-hidden backdrop-blur-xs filter-[url(#glass-distortion)]"
         ></div>
+        <!-- Reflection Gradient -->
+        <div
+          id="reflectionGradient"
+          class="absolute inset-0 rounded-[inherit] pointer-events-none"
+        ></div>
+        <!-- Border Gradient -->
+        <div
+          id="borderGradient"
+          class="glass-border-gradient absolute rounded-[inherit] pointer-events-none"
+        ></div>
+        <div class="relative p-4">
+          <!-- Content inside the glass card -->
+        </div>
       </div>
     </div>
     <svg style="display: none">
@@ -60,8 +77,8 @@
 
         <feDisplacementMap
           in="SourceGraphic"
-          in2="map"
-          scale="40"
+          in2="softMap"
+          scale="100"
           xChannelSelector="R"
           yChannelSelector="G"
         />

@@ -4,11 +4,17 @@ import "./style.css";
 class GlassReflection {
   constructor(element) {
     this.element = element;
+    this.borderGradientElement = element.querySelector("#borderGradient");
+    this.reflectionGradientElement = element.querySelector(
+      "#reflectionGradient"
+    );
     this.isTracking = false;
     this.currentX = 0.5;
     this.currentY = 0.5;
     this.targetX = 0.5;
     this.targetY = 0.5;
+    this.currentAngle = 90; // Default angle pointing down (border at top)
+    this.targetAngle = 90;
     this.animationId = null;
     this.init();
   }
@@ -30,10 +36,22 @@ class GlassReflection {
       const deltaX = this.targetX - this.currentX;
       const deltaY = this.targetY - this.currentY;
 
+      // Smooth interpolation for angle
+      let deltaAngle = this.targetAngle - this.currentAngle;
+
+      // Handle angle wrapping (shortest path around circle)
+      if (deltaAngle > 180) deltaAngle -= 360;
+      if (deltaAngle < -180) deltaAngle += 360;
+
       // Only update if there's significant movement
-      if (Math.abs(deltaX) > 0.001 || Math.abs(deltaY) > 0.001) {
+      if (
+        Math.abs(deltaX) > 0.001 ||
+        Math.abs(deltaY) > 0.001 ||
+        Math.abs(deltaAngle) > 0.1
+      ) {
         this.currentX += deltaX * easing;
         this.currentY += deltaY * easing;
+        this.currentAngle += deltaAngle * easing;
         this.updateReflection(this.currentX, this.currentY);
       }
 
@@ -85,6 +103,10 @@ class GlassReflection {
     // Set target position for smooth animation
     this.targetX = x;
     this.targetY = y;
+
+    // Calculate target angle for border gradient - opposite direction from reflection
+    // This creates a realistic lighting effect where border is lit from opposite side
+    this.targetAngle = Math.atan2(y - 0.5, x - 0.5) * (180 / Math.PI);
   }
 
   handleMouseLeave(e) {
@@ -94,6 +116,7 @@ class GlassReflection {
     // Set center as target for smooth transition
     this.targetX = 0.5;
     this.targetY = 0.5;
+    this.targetAngle = 90; // Default angle pointing down (border at top)
 
     // Reset transform after a delay
     setTimeout(() => {
@@ -126,6 +149,7 @@ class GlassReflection {
     // Set center as target for smooth transition
     this.targetX = 0.5;
     this.targetY = 0.5;
+    this.targetAngle = 90; // Default angle pointing down (border at top)
 
     // Reset transform after delay
     setTimeout(() => {
@@ -153,7 +177,7 @@ class GlassReflection {
     const style = this.element.style;
 
     // Calculate 3D tilt based on cursor position
-    const maxTilt = 15; // Maximum tilt in degrees
+    const maxTilt = 10; // Maximum tilt in degrees
     const rotateX = (y - 0.5) * -maxTilt; // Invert Y for natural feel
     const rotateY = (x - 0.5) * maxTilt;
 
@@ -187,22 +211,15 @@ class GlassReflection {
     // Rotation angle based on mouse position for more realistic reflection
     const angle = Math.atan2(y - 0.5, x - 0.5) * (180 / Math.PI);
 
-    // Calculate opacity fade based on distance to bottom right corner
-    const distanceToBottomRight = Math.sqrt((x - 1) ** 2 + (y - 1) ** 2);
-    const maxDistance = Math.sqrt(2); // Maximum possible distance (from top-left to bottom-right)
-    let opacityFactor = distanceToBottomRight / maxDistance; // 0 (at bottom-right) to 1 (at top-left)
+    // Calculate opacity fade based on vertical position (weaker toward bottom)
+    // y ranges from 0 (top) to 1 (bottom)
+    let opacityFactor = 1 - y; // 1 at top, 0 at bottom
 
-    // Adjust opacity curve so center position (0.5, 0.5) has good visibility
-    // Apply a power curve to make the fade more gradual until closer to bottom-right
-    opacityFactor = Math.pow(opacityFactor, 0.6); // Makes center brighter, keeps bottom-right fade
+    // Apply a smooth curve to make the fade more gradual
+    opacityFactor = Math.pow(opacityFactor, 0.5); // Gentler curve for smoother transition
 
-    // Ensure minimum visibility even at center, with stronger fade only in bottom-right corner
-    opacityFactor = Math.max(0.7, opacityFactor); // Minimum 70% opacity except near bottom-right
-    if (x > 0.7 && y > 0.7) {
-      // Sharp fade only in bottom-right corner
-      const cornerDistance = Math.sqrt((x - 1) ** 2 + (y - 1) ** 2);
-      opacityFactor = Math.max(0.1, cornerDistance / 0.42); // 0.42 is distance from (0.7,0.7) to (1,1)
-    }
+    // Scale to desired opacity range (0.2 to 1.0 for smooth fade)
+    opacityFactor = 0.2 + opacityFactor * 0.8;
 
     // Apply opacity fade to gradient colors
     const baseOpacity1 = 0.8 * opacityFactor;
@@ -220,8 +237,29 @@ class GlassReflection {
       )
     `;
 
-    // Update CSS custom properties for dynamic reflection
-    this.element.style.setProperty("--reflection-gradient", reflectionGradient);
+    // Use the smoothly interpolated angle for border gradient (opposite side from cursor)
+    // Add 90 to account for conic gradient starting at 3 o'clock, then add 180 for opposite side
+    const borderAngle = this.currentAngle + 270;
+    const borderGradient = `
+      conic-gradient(
+        from ${borderAngle}deg at 50% 50%,
+        rgba(255, 255, 255, 0.8) 0deg,
+        rgba(255, 255, 255, 0.6) 45deg,
+        rgba(255, 255, 255, 0.2) 90deg,
+        rgba(255, 255, 255, 0.1) 180deg,
+        rgba(255, 255, 255, 0.2) 270deg,
+        rgba(255, 255, 255, 0.6) 315deg,
+        rgba(255, 255, 255, 0.8) 360deg
+      )
+    `;
+
+    // Set gradients directly on the div elements
+    if (this.reflectionGradientElement) {
+      this.reflectionGradientElement.style.background = reflectionGradient;
+    }
+    if (this.borderGradientElement) {
+      this.borderGradientElement.style.background = borderGradient;
+    }
   }
 }
 

@@ -8,17 +8,20 @@
 /* Glass reflection with elliptical gradient */
 .glass-reflection {
   position: relative;
-  overflow: hidden;
+  overflow: visible; /* Changed from hidden to allow border glow */
   transition: transform 0.2s ease-out;
   transform-style: preserve-3d;
 }
 
-.glass-reflection::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--reflection-gradient);
-  pointer-events: none;
-  z-index: 10;
+/* Border gradient highlight div */
+.glass-border-gradient {
+  inset: -1px; /* Slightly larger to create border effect */
+  z-index: -1;
+  mask: linear-gradient(rgba(255, 255, 255, 0.9) 0 0) content-box,
+    linear-gradient(rgba(255, 255, 255, 0.9) 0 0);
+  -webkit-mask: linear-gradient(rgba(255, 255, 255, 0.9) 0 0) content-box,
+    linear-gradient(rgba(255, 255, 255, 0.9) 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 2px;
 }

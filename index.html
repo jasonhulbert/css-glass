@@ -18,11 +18,11 @@
     >
       <div
         id="glassCard"
-        class="glass-reflection relative w-96 h-96 rounded-4xl bg-transparent shadow-custom-multi"
+        class="glass-reflection relative w-96 h-96 rounded-4xl bg-transparent"
       >
         <!-- Glass Effect -->
         <div
-          class="absolute inset-0 rounded-[inherit] overflow-hidden backdrop-blur-xs filter-[url(#glass-distortion)]"
+          class="absolute inset-0 rounded-[inherit] overflow-hidden backdrop-blur-[2px] filter-[url(#glass-distortion)]"
         ></div>
         <!-- Reflection Gradient -->
         <div
@@ -60,10 +60,21 @@
         <!-- Light blur for smooth distortion -->
         <feGaussianBlur in="noise" stdDeviation="1.5" result="softNoise" />
 
+        <!-- Adjust R/G channels for directional distortion based on tilt -->
+        <feColorMatrix
+          in="softNoise"
+          type="matrix"
+          values="1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0"
+          result="adjustedNoise"
+        />
+
         <!-- Apply displacement -->
         <feDisplacementMap
           in="SourceGraphic"
-          in2="softNoise"
+          in2="adjustedNoise"
           scale="40"
           xChannelSelector="R"
           yChannelSelector="G"

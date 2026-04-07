@@ -11,6 +11,11 @@
   overflow: visible; /* Changed from hidden to allow border glow */
   transition: transform 0.2s ease-out;
   transform-style: preserve-3d;
+  cursor: grab;
+}
+
+.glass-reflection.dragging {
+  cursor: grabbing;
 }
 
 /* Border gradient highlight div */
